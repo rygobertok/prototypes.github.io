@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Menu vertical : Accordéon & Tiroir latéral</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+  :root {
+  --bg-sidebar: #0f172a;
+  --bg-drawer: #1e293b;
+  --bg-hover: #334155;
+  --bg-active: #2563eb;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --sidebar-width: 260px;
+  --drawer-width: 250px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  display: flex;
+  min-height: 100vh;
+}
+
+.nav-wrapper {
+  display: flex;
+  position: relative;
+  z-index: 20;
+}
+
+/* Barre latérale principale */
+.sidebar {
+  width: var(--sidebar-width);
+  background: var(--bg-sidebar);
+  color: var(--text-main);
+  padding: 1.25rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  border-right: 1px solid var(--border-subtle);
+  z-index: 2;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 700;
+  padding: 0 0.75rem;
+}
+
+.menu,
+.accordion-list,
+.drawer-list {
+  list-style: none;
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.menu-link {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text-main);
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.menu-link:hover,
+.menu-link.is-open {
+  background: var(--bg-hover);
+}
+
+.menu-link.active {
+  background: var(--bg-active);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Animation de l'accordéon fluide */
+.chevron {
+  transition: transform 0.25s ease;
+}
+
+.menu-item.accordion-open .chevron {
+  transform: rotate(180deg);
+}
+
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.28s ease;
+}
+
+.menu-item.accordion-open .accordion-panel {
+  grid-template-rows: 1fr;
+}
+
+.accordion-list {
+  overflow: hidden;
+  padding-left: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.accordion-list li:first-child {
+  margin-top: 0.3rem;
+}
+
+/* Liens des sous-menus (accordéon & tiroir) */
+.submenu-link {
+  display: block;
+  padding: 0.55rem 0.75rem;
+  border-radius: 0.4rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.submenu-link:hover,
+.submenu-link.active {
+  background: var(--bg-hover);
+  color: #ffffff;
+}
+
+/* Tiroir latéral */
+.side-drawer {
+  position: fixed;
+  top: 0;
+  left: var(--sidebar-width);
+  width: var(--drawer-width);
+  height: 100vh;
+  background: var(--bg-drawer);
+  color: var(--text-main);
+  padding: 1.25rem 0.85rem;
+  border-right: 1px solid var(--border-subtle);
+  box-shadow: 10px 0 25px rgba(0, 0, 0, 0.15);
+  transform: translateX(-100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.28s ease, opacity 0.2s ease;
+  z-index: 1;
+}
+
+.side-drawer.open {
+  transform: translateX(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.drawer-title {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.drawer-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.25rem 0.45rem;
+  border-radius: 0.35rem;
+}
+
+.drawer-close:hover {
+  background: var(--bg-hover);
+  color: #ffffff;
+}
+
+.drawer-caption {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  padding: 0 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.drawer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* Contenu principal */
+.content {
+  flex: 1;
+  padding: 2rem;
+}
+
+.burger-btn {
+  display: none;
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 30;
+  background: var(--bg-sidebar);
+  color: #ffffff;
+  border: none;
+  border-radius: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+/* Adaptation mobile */
+@media (max-width: 768px) {
+  .burger-btn {
+    display: block;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .side-drawer {
+    left: 0;
+    width: var(--sidebar-width);
+    z-index: 3;
+  }
+
+  .content {
+    padding-top: 4rem;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <button class="burger-btn" id="burgerBtn" aria-label="Ouvrir le menu" aria-expanded="false">
+    ☰
+  </button>
+
+  <div class="nav-wrapper">
+    <!-- Barre latérale principale -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <span class="brand">MonAppli</span>
+      </div>
+
+      <nav aria-label="Navigation principale">
+        <ul class="menu">
+          <!-- Lien simple -->
+          <li class="menu-item">
+            <a href="#dashboard" class="menu-link active">
+              <span>Tableau de bord</span>
+            </a>
+          </li>
+
+          <!-- Sous-menu en ACCORDÉON -->
+          <li class="menu-item">
+            <button class="menu-link accordion-toggle" type="button" aria-expanded="false">
+              <span>Projets (Accordéon)</span>
+              <span class="chevron" aria-hidden="true">▾</span>
+            </button>
+            <div class="accordion-panel">
+              <ul class="accordion-list">
+                <li><a href="https://rygobertok.github.io/manifold.github.io/" class="submenu-link">Manifold</a></li>
+                <li><a href="https://rygobertok.github.io/siblings.github.io/" class="submenu-link">Sibling</a></li>
+                <li><a href="https://rygobertok.github.io/stargazer.github.io/" class="submenu-link">Stargazer</a></li>
+                <li><a href="https://rygobertok.github.io/rideau.github.io/" class="submenu-link">Rideau</a></li>
+                <li><a href="https://rygobertok.github.io/robotcat.github.io/" class="submenu-link">Robocat</a></li>                              
+              </ul>
+            </div>
+          </li>
+
+          <!-- Sous-menu en TIROIR LATÉRAL -->
+          <li class="menu-item">
+            <button
+              class="menu-link drawer-toggle"
+              type="button"
+              data-drawer="drawer-catalogue"
+              aria-expanded="false"
+            >
+              <span>Catalogue (Tiroir)</span>
+              <span class="arrow" aria-hidden="true">›</span>
+            </button>
+          </li>
+
+          <li class="menu-item">
+            <button
+              class="menu-link drawer-toggle"
+              type="button"
+              data-drawer="drawer-equipe"
+              aria-expanded="false"
+            >
+              <span>Équipe (Tiroir)</span>
+              <span class="arrow" aria-hidden="true">›</span>
+            </button>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <!-- Tiroir latéral (panneau secondaire) -->
+    <aside class="side-drawer" id="sideDrawer" aria-hidden="true">
+      <div class="drawer-header">
+        <h2 class="drawer-title" id="drawerTitle">Sous-menu</h2>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="Fermer le tiroir">
+          ✕
+        </button>
+      </div>
+
+      <!-- Contenu tiroir 1 : Catalogue -->
+      <div class="drawer-content" id="drawer-catalogue" hidden>
+        <p class="drawer-caption">Catégories principales</p>
+        <ul class="drawer-list">
+          <li><a href="#electronique" class="submenu-link">Électronique & Audio</a></li>
+          <li><a href="https://rygobertok.github.io/skeleton.github.io/" class="submenu-link">Skeleton</a></li>
+          <li><a href="#accessoires" class="submenu-link">Accessoires</a></li>
+          <li><a href="#promotions" class="submenu-link">Offres spéciales</a></li>
+        </ul>
+      </div>
+
+      <!-- Contenu tiroir 2 : Équipe -->
+      <div class="drawer-content" id="drawer-equipe" hidden>
+        <p class="drawer-caption">Gestion des membres</p>
+        <ul class="drawer-list">
+          <li><a href="#membres" class="submenu-link">Liste des membres</a></li>
+          <li><a href="https://rygobertok.github.io/demonstrateur.github.io/" class="submenu-link">Démonstrateur Html5</a></li>
+          <li><a href="#invitations" class="submenu-link">Invitations en attente</a></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+
+  <main class="content">
+    <h1>Animations HTML CSS Javascript</h1>
+    <p>Testez l'accordéon « Projets » et les tiroirs latéraux « Catalogue » et « Équipe ».</p>
+  </main>
+
+// <script src="app.js"></script>
+  <script>
+const burgerBtn = document.getElementById("burgerBtn");
+const sidebar = document.getElementById("sidebar");
+const accordionToggles = document.querySelectorAll(".accordion-toggle");
+const drawerToggles = document.querySelectorAll(".drawer-toggle");
+const sideDrawer = document.getElementById("sideDrawer");
+const drawerTitle = document.getElementById("drawerTitle");
+const drawerClose = document.getElementById("drawerClose");
+const drawerContents = document.querySelectorAll(".drawer-content");
+const allLinks = document.querySelectorAll(".menu-link[href], .submenu-link");
+
+// 1. Gestion de l'accordéon
+accordionToggles.forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    closeDrawer();
+    const item = toggle.closest(".menu-item");
+    const isOpen = item.classList.toggle("accordion-open");
+    toggle.setAttribute("aria-expanded", String(isOpen));
+  });
+});
+
+// 2. Gestion du tiroir latéral
+function closeDrawer() {
+  sideDrawer.classList.remove("open");
+  sideDrawer.setAttribute("aria-hidden", "true");
+  drawerToggles.forEach((btn) => {
+    btn.classList.remove("is-open");
+    btn.setAttribute("aria-expanded", "false");
+  });
+}
+
+drawerToggles.forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    const targetId = toggle.dataset.drawer;
+    const isAlreadyOpen = toggle.classList.contains("is-open");
+
+    closeDrawer();
+
+    if (!isAlreadyOpen) {
+      // Afficher le bon contenu dans le tiroir
+      drawerContents.forEach((panel) => {
+        panel.hidden = panel.id !== targetId;
+      });
+
+      drawerTitle.textContent = toggle.querySelector("span").textContent.replace(" (Tiroir)", "");
+      sideDrawer.classList.add("open");
+      sideDrawer.setAttribute("aria-hidden", "false");
+      toggle.classList.add("is-open");
+      toggle.setAttribute("aria-expanded", "true");
+    }
+  });
+});
+
+drawerClose.addEventListener("click", closeDrawer);
+
+// Fermer le tiroir en cliquant à l'extérieur
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".nav-wrapper") && !event.target.closest("#burgerBtn")) {
+    closeDrawer();
+  }
+});
+
+// Fermer le tiroir avec la touche Échap
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    closeDrawer();
+  }
+});
+
+// 3. État actif et menu mobile
+allLinks.forEach((link) => {
+  link.addEventListener("click", () => {
+    allLinks.forEach((el) => el.classList.remove("active"));
+    link.classList.add("active");
+    closeDrawer();
+
+    if (window.innerWidth <= 768) {
+      sidebar.classList.remove("mobile-open");
+      burgerBtn.setAttribute("aria-expanded", "false");
+    }
+  });
+});
+
+burgerBtn.addEventListener("click", () => {
+  const isOpen = sidebar.classList.toggle("mobile-open");
+  burgerBtn.setAttribute("aria-expanded", String(isOpen));
+  if (!isOpen) closeDrawer();
+});
+  
+  </script>
+</body>
+</html>
