@@ -12,6 +12,7 @@
   --bg-active: #2563eb;
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
+  --accent-blue: #60a5fa;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --sidebar-width: 260px;
   --drawer-width: 250px;
@@ -85,11 +86,46 @@ body {
   justify-content: space-between;
   cursor: pointer;
   position: relative;
+  overflow: hidden; /* Contient le reflet brillant à l'intérieur du bouton */
   box-shadow: 
     0 4px 0 #090e1a,
     0 6px 12px rgba(0, 0, 0, 0.35),
     inset 0 1px 0 rgba(255, 255, 255, 0.18);
   transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.25s ease, color 0.2s ease;
+}
+
+/* Faisceau de reflet brillant (état initial hors du bouton) */
+.menu-link::after,
+.submenu-link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-25deg);
+  pointer-events: none;
+}
+
+/* Déclenchement du reflet au survol */
+.menu-link:hover::after,
+.submenu-link:hover::after {
+  animation: shineSweep 0.65s ease forwards;
+}
+
+@keyframes shineSweep {
+  0% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
 }
 
 /* Survol doré métallisé 3D */
@@ -125,7 +161,6 @@ body {
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* Garde l'effet doré même au survol du bouton actif */
 .menu-link.active:hover {
   background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
   color: #1e1b08;
@@ -185,6 +220,8 @@ body {
   color: var(--text-muted);
   text-decoration: none;
   font-size: 0.88rem;
+  position: relative;
+  overflow: hidden;
   box-shadow: 
     0 3px 0 #070b14,
     0 4px 8px rgba(0, 0, 0, 0.25),
@@ -284,11 +321,13 @@ body {
   color: #ffffff;
 }
 
+/* Entêtes de tiroir en bleu ("Catégories principales", "Gestion des membres") */
 .drawer-caption {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: var(--accent-blue);
   padding: 0 0.75rem;
   margin-bottom: 0.75rem;
 }
@@ -349,6 +388,7 @@ body {
     padding-top: 4rem;
   }
 }
+
   </style>
 </head>
 <body>
