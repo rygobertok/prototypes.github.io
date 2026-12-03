@@ -6,13 +6,13 @@
   <title>Menu vertical : Accordéon & Tiroir latéral</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-  :root {
+:root {
   --bg-sidebar: #0f172a;
   --bg-drawer: #1e293b;
-  --bg-hover: #334155;
   --bg-active: #2563eb;
   --text-main: #f1f5f9;
   --text-muted: #94a3b8;
+  --accent-blue: #60a5fa;
   --border-subtle: rgba(255, 255, 255, 0.08);
   --sidebar-width: 260px;
   --drawer-width: 250px;
@@ -43,7 +43,7 @@ body {
   width: var(--sidebar-width);
   background: var(--bg-sidebar);
   color: var(--text-main);
-  padding: 1.25rem 0.75rem;
+  padding: 1.25rem 0.85rem;
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
@@ -66,37 +66,118 @@ body {
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.75rem;
 }
 
+/* Boutons oblongs 3D principaux */
 .menu-link {
   width: 100%;
-  background: none;
-  border: none;
+  background: linear-gradient(180deg, #273549 0%, #1e293b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-bottom: none;
+  border-radius: 9999px;
   color: var(--text-main);
   text-decoration: none;
-  font-size: 0.95rem;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  padding: 0.75rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  position: relative;
+  overflow: hidden; /* Contient le reflet brillant à l'intérieur du bouton */
+  box-shadow: 
+    0 4px 0 #090e1a,
+    0 6px 12px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.25s ease, color 0.2s ease;
 }
 
+/* Faisceau de reflet brillant (état initial hors du bouton) */
+.menu-link::after,
+.submenu-link::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  transform: skewX(-25deg);
+  pointer-events: none;
+}
+
+/* Déclenchement du reflet au survol */
+.menu-link:hover::after,
+.submenu-link:hover::after {
+  animation: shineSweep 0.65s ease forwards;
+}
+
+@keyframes shineSweep {
+  0% {
+    left: -120%;
+  }
+  100% {
+    left: 160%;
+  }
+}
+
+/* Survol doré métallisé 3D */
 .menu-link:hover,
 .menu-link.is-open {
-  background: var(--bg-hover);
+  background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+  color: #1e1b08;
+  font-weight: 600;
+  transform: translateY(-1px);
+  box-shadow: 
+    0 5px 0 #854d0e,
+    0 8px 18px rgba(234, 179, 8, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
 }
 
+/* Clic mécanique (enfoncement) */
+.menu-link:active {
+  transform: translateY(3px);
+  box-shadow: 
+    0 1px 0 #854d0e,
+    0 2px 5px rgba(234, 179, 8, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* État actif (page sélectionnée) */
 .menu-link.active {
-  background: var(--bg-active);
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
   color: #ffffff;
   font-weight: 600;
+  box-shadow: 
+    0 4px 0 #1d4ed8,
+    0 6px 14px rgba(37, 99, 235, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* Animation de l'accordéon fluide */
+.menu-link.active:hover {
+  background: linear-gradient(180deg, #fde047 0%, #eab308 55%, #ca8a04 100%);
+  color: #1e1b08;
+  box-shadow: 
+    0 5px 0 #854d0e,
+    0 8px 18px rgba(234, 179, 8, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+.menu-link.active:active {
+  transform: translateY(3px);
+  box-shadow: 
+    0 1px 0 #1d4ed8,
+    0 2px 6px rgba(37, 99, 235, 0.4);
+}
+
+/* Animation de l'accordéon */
 .chevron {
   transition: transform 0.25s ease;
 }
@@ -117,31 +198,73 @@ body {
 
 .accordion-list {
   overflow: hidden;
-  padding-left: 0.85rem;
+  padding-left: 0.75rem;
+  padding-bottom: 0.35rem;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.6rem;
 }
 
 .accordion-list li:first-child {
-  margin-top: 0.3rem;
+  margin-top: 0.6rem;
 }
 
-/* Liens des sous-menus (accordéon & tiroir) */
+/* Boutons oblongs 3D pour sous-menus (accordéon & tiroir) */
 .submenu-link {
-  display: block;
-  padding: 0.55rem 0.75rem;
-  border-radius: 0.4rem;
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 1.15rem;
+  border-radius: 9999px;
+  background: rgba(15, 23, 42, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   color: var(--text-muted);
   text-decoration: none;
-  font-size: 0.9rem;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  font-size: 0.88rem;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 
+    0 3px 0 #070b14,
+    0 4px 8px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.25s ease, color 0.2s ease;
 }
 
-.submenu-link:hover,
+/* Survol doré pour les sous-liens */
+.submenu-link:hover {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+  color: #1e1b08;
+  font-weight: 600;
+  transform: translateY(-1px);
+  box-shadow: 
+    0 4px 0 #a16207,
+    0 6px 14px rgba(250, 204, 21, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.submenu-link:active {
+  transform: translateY(2px);
+  box-shadow: 
+    0 1px 0 #a16207,
+    0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
 .submenu-link.active {
-  background: var(--bg-hover);
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
   color: #ffffff;
+  font-weight: 500;
+  box-shadow: 
+    0 3px 0 #1d4ed8,
+    0 4px 10px rgba(37, 99, 235, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.submenu-link.active:hover {
+  background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%);
+  color: #1e1b08;
+  box-shadow: 
+    0 4px 0 #a16207,
+    0 6px 14px rgba(250, 204, 21, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 /* Tiroir latéral */
@@ -153,7 +276,7 @@ body {
   height: 100vh;
   background: var(--bg-drawer);
   color: var(--text-main);
-  padding: 1.25rem 0.85rem;
+  padding: 1.25rem 0.9rem;
   border-right: 1px solid var(--border-subtle);
   box-shadow: 10px 0 25px rgba(0, 0, 0, 0.15);
   transform: translateX(-100%);
@@ -194,23 +317,25 @@ body {
 }
 
 .drawer-close:hover {
-  background: var(--bg-hover);
+  background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
+/* Entêtes de tiroir en bleu ("Catégories principales", "Gestion des membres") */
 .drawer-caption {
-  font-size: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  color: var(--accent-blue);
   padding: 0 0.75rem;
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
 .drawer-list {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.65rem;
 }
 
 /* Contenu principal */
@@ -345,10 +470,11 @@ body {
       <div class="drawer-content" id="drawer-catalogue" hidden>
         <p class="drawer-caption">Catégories principales</p>
         <ul class="drawer-list">
-          <li><a href="#electronique" class="submenu-link">Électronique & Audio</a></li>
+          <li><a href="https://rygobertok.github.io/chroniques.github.io/" class="submenu-link">Chroniques Facebook</a></li>
           <li><a href="https://rygobertok.github.io/skeleton.github.io/" class="submenu-link">Skeleton</a></li>
-          <li><a href="#accessoires" class="submenu-link">Accessoires</a></li>
-          <li><a href="#promotions" class="submenu-link">Offres spéciales</a></li>
+          <li><a href="https://rygobertok.github.io/effetcercle.github.io/" class="submenu-link">Effet cercle</a></li>        
+          <li><a href="https://rygobertok.github.io/whitewood.github.io/" class="submenu-link">Flipper</a></li>
+          <li><a href="https://rygobertok.github.io/demonstrateur-techno.github.io/" class="submenu-link">Géolocalisation</a></li>
         </ul>
       </div>
 
@@ -358,7 +484,8 @@ body {
         <ul class="drawer-list">
           <li><a href="#membres" class="submenu-link">Liste des membres</a></li>
           <li><a href="https://rygobertok.github.io/demonstrateur.github.io/" class="submenu-link">Démonstrateur Html5</a></li>
-          <li><a href="#invitations" class="submenu-link">Invitations en attente</a></li>
+          <li><a href="https://rygobertok.github.io/proglfi.github.io/" class="submenu-link">Programme LFI</a></li>          
+          <li><a href="https://rygobertok.github.io/studio.github.io/" class="submenu-link">Studio</a></li>
         </ul>
       </div>
     </aside>
